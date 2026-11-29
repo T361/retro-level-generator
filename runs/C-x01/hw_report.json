@@ -1,0 +1,9 @@
+{
+  "machine": "desktop_3060ti",
+  "torch": "2.15.0+cu132",
+  "cuda": "13.2",
+  "device": "NVIDIA GeForce RTX 3060 Ti",
+  "steps": 40000,
+  "vram_peak_allocated_gib": 0.861,
+  "vram_peak_reserved_gib": 0.885
+}

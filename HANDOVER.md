@@ -145,11 +145,24 @@ The full adherence audit was executed on CUDA with `fast` mode on width 48 acros
 
 ### 5.1 Committed Models & Weights
 - `app/model/t2m_ema.safetensors` (70.17 MB): Production frozen U-Net model (step 18,000 EMA weights).
-- `app/model/minilm/model.safetensors` (43.34 MB): fp16 MiniLM text encoder.
+- `app/model/minilm/model.safetensors` (43.34 MB): Production fp16 MiniLM text encoder.
+- `models/minilm/model.safetensors` (86.66 MB): Full precision MiniLM encoder weights with tokenizers and vocab.
+- `runs/C-main/step_0024000.pt` (294.73 MB): Full conditional checkpoint (with optimizer states) tracked via Git LFS.
 - `runs/C-struct/ema.safetensors` (69.98 MB): Structured tokens ablation EMA model weights.
 - `runs/C-tuned/ema.safetensors` (83.69 MB): Tuned MiniLM ablation EMA model weights.
 - `runs/C-both/ema.safetensors` (83.77 MB): Combined (structured tokens + tuned MiniLM) ablation EMA model weights.
-- Associated training logs and hardware reports: `launch.json`, `metrics.csv`, `hw_report.json`, `events.jsonl` in each run directory.
+- `runs/C-smoke/ema.safetensors` (70.15 MB): Smoke test conditional EMA model weights.
+- `runs/C-x01/ema.safetensors` (70.15 MB): Auxiliary cross-entropy conditional ablation EMA model weights.
+- `runs/U-cos/ema.safetensors` (69.90 MB): Unconditional cosine schedule EMA model weights.
+- `runs/U-cos-aux/ema.safetensors` (69.90 MB): Unconditional cosine with aux CE EMA model weights.
+- `runs/U-cos-d/ema.safetensors` (69.90 MB): Unconditional cosine dropout ablation EMA model weights.
+- `runs/U-cos-dr3/ema.safetensors` (69.90 MB): Unconditional cosine dropout 0.3 EMA model weights.
+- `runs/U-lin/ema.safetensors` (69.90 MB): Unconditional linear schedule EMA model weights.
+- `runs/U-lin-ad/ema.safetensors` (69.90 MB): Unconditional linear adapter EMA model weights.
+- `runs/U-lin-aux/ema.safetensors` (69.90 MB): Unconditional linear with aux CE EMA model weights.
+- `runs/U-lin-d/ema.safetensors` (69.90 MB): Unconditional linear dropout ablation EMA model weights.
+- `runs/hw_probe/ema.safetensors` (69.90 MB): Hardware probe run EMA model weights.
+- Associated training logs and hardware reports: `launch.json`, `metrics.csv`, `hw_report.json`, `events.jsonl`, `*.val.json` in all run directories.
 
 > **Note on Training Checkpoints (`step_*.pt`):**  
 > Raw training checkpoints (`step_*.pt`) contain full Adam momentum and variance optimizer states and range from 281 MB to 335 MB, which exceed GitHub's hard 100 MB per-file limit. The `ema.safetensors` files contain the full, exact trained model parameters in float32 without optimizer overhead, fitting within GitHub limits and ready for direct inference or fine-tuning.

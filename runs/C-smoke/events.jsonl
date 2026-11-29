@@ -1,0 +1,4 @@
+{"t": 1795208197.1406808, "step": 0, "event": "started", "max_steps": 3000, "config_hash": "71252f3def1d48c713812297e208b8178b7d17dadac0800da4037c6442652638", "conditional": true}
+{"t": 1795208573.6808548, "step": 2000, "event": "checkpoint", "path": "step_0002000.pt"}
+{"t": 1795208757.7821476, "step": 3000, "event": "checkpoint", "path": "step_0003000.pt"}
+{"t": 1795208757.887372, "step": 3000, "event": "finished"}

@@ -1,0 +1,20 @@
+{
+ "started_utc": "2026-11-22T09:04:04Z",
+ "git_sha": "01d1e001601c02b7535e69b53e5a360917111cd5",
+ "git_dirty": false,
+ "command": [
+  "text2mario.train.train",
+  "--config",
+  "configs/uncond_cosine_dense.yaml",
+  "--run-dir",
+  "runs/U-cos-dr5",
+  "--set",
+  "model.dropout=0.5"
+ ],
+ "config_file": "configs/uncond_cosine_dense.yaml",
+ "config_snapshot": "name: uncond_cosine_dense\n# Same model/optimiser as uncond_cosine; only the checkpoint cadence differs (every 2000 steps, all kept) so the\n# G-P3 trade-off between broken structures (falls with training) and copy rate (rises) can be read per step.\ndiffusion: {schedule: cosine}\ntext: {enabled: false}\ntrain: {uncond: true, max_steps: 15000}\ncheckpoint: {milestone_every_steps: 2000}   # every checkpoint (2000-step cadence) is kept: 8 x ~294 MB\n",
+ "python": "3.12.16",
+ "torch": "2.15.0+cu132",
+ "cuda": "13.2",
+ "gpu": "NVIDIA GeForce RTX 3060 Ti"
+}
