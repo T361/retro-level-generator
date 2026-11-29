@@ -1,0 +1,18 @@
+{
+ "started_utc": "2026-11-27T17:11:20Z",
+ "git_sha": "04aa5e092816b85843052a52717a6e293a06e507",
+ "git_dirty": true,
+ "command": [
+  "text2mario.train.train",
+  "--config",
+  "configs/ablations/text_both.yaml",
+  "--run-dir",
+  "runs/C-both"
+ ],
+ "config_file": "configs/ablations/text_both.yaml",
+ "config_snapshot": "name: C-both\n# audit2 H5 variant (d): top-2 MiniLM layers trained AND the count-aware structured tokens, both fed to cross-attention.  24k steps, milestones every 6k.\ndiffusion: {schedule: cosine}\ntext: {enabled: true, kind: both, unfreeze_layers: 2}\ntrain: {uncond: false, max_steps: 24000}\ncheckpoint: {milestone_every_steps: 6000}\n",
+ "python": "3.12.16",
+ "torch": "2.15.0+cu132",
+ "cuda": "13.2",
+ "gpu": "NVIDIA GeForce RTX 3060 Ti"
+}

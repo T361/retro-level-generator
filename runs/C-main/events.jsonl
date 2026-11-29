@@ -1,0 +1,22 @@
+{"t": 1795211002.0063832, "step": 0, "event": "started", "max_steps": 60000, "config_hash": "cc38969447288515a4e8e09a906607c852c57f4c8685d4fbc718091128e836d6", "conditional": true}
+{"t": 1795211372.985215, "step": 2000, "event": "checkpoint", "path": "step_0002000.pt"}
+{"t": 1795211734.210377, "step": 4000, "event": "checkpoint", "path": "step_0004000.pt"}
+{"t": 1795212071.81371, "step": 6000, "event": "checkpoint", "path": "step_0006000.pt"}
+{"t": 1795212462.1377215, "step": 8000, "event": "checkpoint", "path": "step_0008000.pt"}
+{"t": 1795212834.2368596, "step": 10000, "event": "checkpoint", "path": "step_0010000.pt"}
+{"t": 1795213205.193409, "step": 12000, "event": "checkpoint", "path": "step_0012000.pt"}
+{"t": 1795213599.5438924, "step": 14000, "event": "checkpoint", "path": "step_0014000.pt"}
+{"t": 1795213987.5726976, "step": 16000, "event": "checkpoint", "path": "step_0016000.pt"}
+{"t": 1795214364.2918265, "step": 18000, "event": "checkpoint", "path": "step_0018000.pt"}
+{"t": 1795214748.1590312, "step": 20000, "event": "checkpoint", "path": "step_0020000.pt"}
+{"t": 1795215122.6440349, "step": 22000, "event": "checkpoint", "path": "step_0022000.pt"}
+{"t": 1795215489.790654, "step": 24000, "event": "checkpoint", "path": "step_0024000.pt"}
+{"t": 1795215812.084204, "step": 26000, "event": "checkpoint", "path": "step_0026000.pt"}
+{"t": 1795216129.9040115, "step": 28000, "event": "checkpoint", "path": "step_0028000.pt"}
+{"t": 1795216433.798667, "step": 30000, "event": "checkpoint", "path": "step_0030000.pt"}
+{"t": 1795216742.7031484, "step": 32000, "event": "checkpoint", "path": "step_0032000.pt"}
+{"t": 1795217048.0154698, "step": 34000, "event": "checkpoint", "path": "step_0034000.pt"}
+{"t": 1795217352.276052, "step": 36000, "event": "checkpoint", "path": "step_0036000.pt"}
+{"t": 1795217405.4250753, "step": 36295, "event": "checkpoint", "path": "step_0036295.pt"}
+{"t": 1795217405.4250753, "step": 36295, "event": "stopped_by_file"}
+{"t": 1795217444.0832863, "step": 36200, "event": "early_stop_decision", "reason": "dev S_noplay peaked at the 18k milestone; novelty fell and copy rate rose monotonically afterwards (memorisation); stopped by STOP file, remaining 24k steps not run"}

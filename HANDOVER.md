@@ -143,7 +143,18 @@ The full adherence audit was executed on CUDA with `fast` mode on width 48 acros
 
 ## 5. File Inventory & Local Changes
 
-### 5.1 Modified Files
+### 5.1 Committed Models & Weights
+- `app/model/t2m_ema.safetensors` (70.17 MB): Production frozen U-Net model (step 18,000 EMA weights).
+- `app/model/minilm/model.safetensors` (43.34 MB): fp16 MiniLM text encoder.
+- `runs/C-struct/ema.safetensors` (69.98 MB): Structured tokens ablation EMA model weights.
+- `runs/C-tuned/ema.safetensors` (83.69 MB): Tuned MiniLM ablation EMA model weights.
+- `runs/C-both/ema.safetensors` (83.77 MB): Combined (structured tokens + tuned MiniLM) ablation EMA model weights.
+- Associated training logs and hardware reports: `launch.json`, `metrics.csv`, `hw_report.json`, `events.jsonl` in each run directory.
+
+> **Note on Training Checkpoints (`step_*.pt`):**  
+> Raw training checkpoints (`step_*.pt`) contain full Adam momentum and variance optimizer states and range from 281 MB to 335 MB, which exceed GitHub's hard 100 MB per-file limit. The `ema.safetensors` files contain the full, exact trained model parameters in float32 without optimizer overhead, fitting within GitHub limits and ready for direct inference or fine-tuning.
+
+### 5.2 Modified Files
 - `evidence/audit2/deployed_prompts.json`: Live latency and response logs from the deployed Streamlit Community Cloud application.
 - `reports/audit2/MODEL_RCA.md`: Documented the four-way H5 ablation study, single-window exactness numbers, and architectural conclusions.
 

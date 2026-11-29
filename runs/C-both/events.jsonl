@@ -1,0 +1,15 @@
+{"t": 1795799500.2048478, "step": 0, "event": "started", "max_steps": 24000, "config_hash": "3589fa068aebedb401c6b6cb512c542a25468292029a1d5fed4642fb296954e9", "conditional": true}
+{"t": 1795799894.212921, "step": 2000, "event": "checkpoint", "path": "step_0002000.pt"}
+{"t": 1795800290.1448052, "step": 4000, "event": "checkpoint", "path": "step_0004000.pt"}
+{"t": 1795800673.1763482, "step": 6000, "event": "checkpoint", "path": "step_0006000.pt"}
+{"t": 1795801075.5314598, "step": 8000, "event": "checkpoint", "path": "step_0008000.pt"}
+{"t": 1795801550.3022666, "step": 10000, "event": "checkpoint", "path": "step_0010000.pt"}
+{"t": 1795802020.5997663, "step": 12000, "event": "checkpoint", "path": "step_0012000.pt"}
+{"t": 1795802516.2604885, "step": 14000, "event": "checkpoint", "path": "step_0014000.pt"}
+{"t": 1795802976.5504003, "step": 16000, "event": "checkpoint", "path": "step_0016000.pt"}
+{"t": 1795803400.384387, "step": 18000, "event": "checkpoint", "path": "step_0018000.pt"}
+{"t": 1795803888.823335, "step": 20000, "event": "checkpoint", "path": "step_0020000.pt"}
+{"t": 1795804364.0796795, "step": 22000, "event": "checkpoint", "path": "step_0022000.pt"}
+{"t": 1795804764.8006923, "step": 24000, "event": "checkpoint", "path": "step_0024000.pt"}
+{"t": 1795804766.2775798, "step": 24000, "event": "checkpoint", "path": "step_0024000.pt"}
+{"t": 1795804766.411014, "step": 24000, "event": "finished"}
