@@ -11,25 +11,25 @@
    "prompt": "flatland",
    "expect": "Flat level confirmed",
    "ok": true,
-   "seconds": 6.0
+   "seconds": 6.1
   },
   {
    "prompt": "no enemies",
    "expect": "enemy: asked none",
    "ok": true,
-   "seconds": 6.1
+   "seconds": 6.4
   },
   {
    "prompt": "castle with lava",
    "expect": "could not find anything",
    "ok": true,
-   "seconds": 4.6
+   "seconds": 1.5
   },
   {
    "prompt": "tall pipe at the start and cannon at the end",
    "expect": "cannon (part 2): asked 1",
    "ok": true,
-   "seconds": 6.1
+   "seconds": 6.2
   },
   {
    "prompt": "full floor with two pipes and a few enemies",

@@ -17,3 +17,20 @@ width 16 (1 window) 1.35, width 48 (5 windows) 5.15, width 112 (13 windows) 12.0
 **H7 verification optimises the wrong thing: WAS TRUE, fixed in audit 1** (the loop now checks counts on the raw level; the route checker is still a heuristic, G-P5b fails).
 
 **H8 post-processing changes what is shown: TRUE for 1 level in 15 (before audit2 fix).** "three pipes and 5 enemies" seed 4: raw 3 pipes, displayed 2. The display repair deleted a pipe cut in half by the end-of-level template (6 cells at the last content columns). Fixed: `adherence.evaluate_both` counts the raw AND the displayed content and the worse decides; test `test_counts_are_also_judged_on_what_the_player_sees`. After the fix the same seed shows 3 and raw == displayed on 15/15 levels.
+
+## H5 four-way text-path comparison (trained 2026-11-27/28 on the RTX 3060 Ti, same seed/data/schedule as C-main, 24k steps, dev only)
+Configs: `configs/ablations/text_{structured,minilm_tuned,both}.yaml` (code: `text/structured.py`, `text/minilm_tuned.py`, `build_conditioner`; tests `tests/test_text_variants.py`). Runs: `runs/C-struct`, `C-tuned`, `C-both`.
+Reproduce: `python scripts/eval_dev.py runs/C-both/step_0024000.pt --w 5` and `python scripts/audit2_h5_counts.py runs/C-main/step_0024000.pt runs/C-struct/step_0024000.pt runs/C-tuned/step_0024000.pt runs/C-both/step_0024000.pt` (raw output `h5_counts.json`).
+
+| variant | step | dev c_score | exact match | broken | novelty | copy rate | rare exact | single-window count exactness (5 captions x 40 seeds) |
+|---|---|---|---|---|---|---|---|---|
+| (a) frozen MiniLM + adapter (C-main) | 18k | 0.796 | 0.041 | 0.090 | 12 | 0.096 | 0.489 | 0.405 |
+| (a) | 24k | 0.805 | 0.093 | 0.072 | 11 | 0.157 | 0.575 | 0.450 |
+| (c) structured count-aware tokens | 18k | 0.788 | 0.081 | 0.058 | 12 | 0.090 | 0.516 | 0.430 |
+| (c) | 24k | 0.801 | 0.064 | 0.029 | 11 | 0.165 | 0.559 | 0.535 |
+| (b) top-2 MiniLM layers trained | 18k | 0.807 | 0.070 | 0.052 | 11 | 0.113 | 0.495 | 0.540 |
+| (b) | 24k | 0.820 | 0.090 | 0.049 | 10 | 0.171 | 0.505 | 0.515 |
+| (d) both (b)+(c) | 18k | 0.811 | 0.067 | 0.055 | 11 | 0.157 | 0.473 | 0.495 |
+| (d) | 24k | 0.829 | 0.104 | 0.043 | 9 | 0.214 | 0.516 | 0.590 |
+
+**Reading (honest):** every variant raises single-window count exactness by 6-14 points over the frozen text path (0.45 -> 0.52-0.59 at 24k) and the broken-structure rate falls, but exactness stays far below what a person means by "exactly two" (best 0.59; "a few enemies" 0.28-0.38), and the copy rate rises with the extra capacity (0.157 -> up to 0.214, novelty 11 -> 9), i.e. the variance side of H4 gets worse. Cells have 40 samples (about +-0.08), so the ranking among b/c/d is not resolved; only "all three beat frozen" is. The dev set is 5 levels. **Decision: keep the frozen step-18000 checkpoint.** The constraint layer already reaches 630/630 (fresh seeds, re-run after the last parser changes, see AUDIT2_REPORT), adopting a variant would need a new FROZEN entry, a new export, a post-hoc test-set run (the 6 test levels were used once) and a redeploy for a gain the layer makes invisible. Recommendation for future work: variant (d) with a copy-rate penalty; the finding that counting is mostly an interface problem (caption buckets and the per-window scope), not a text-encoder problem, stands.

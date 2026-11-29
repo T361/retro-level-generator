@@ -1,0 +1,90 @@
+{
+ "runs/C-main/step_0024000.pt": {
+  "full floor. one pipe.": {
+   "exact": 0.775,
+   "mean": 1.225
+  },
+  "full floor. two pipes.": {
+   "exact": 0.525,
+   "mean": 2.5
+  },
+  "full floor. one enemy.": {
+   "exact": 0.4,
+   "mean": 0.65
+  },
+  "full floor. two enemies.": {
+   "exact": 0.4,
+   "mean": 2.65
+  },
+  "full floor. a few enemies.": {
+   "exact": 0.15,
+   "mean": 5.55
+  }
+ },
+ "runs/C-struct/step_0024000.pt": {
+  "full floor. one pipe.": {
+   "exact": 0.9,
+   "mean": 1.1
+  },
+  "full floor. two pipes.": {
+   "exact": 0.575,
+   "mean": 2.425
+  },
+  "full floor. one enemy.": {
+   "exact": 0.55,
+   "mean": 0.875
+  },
+  "full floor. two enemies.": {
+   "exact": 0.275,
+   "mean": 3.0
+  },
+  "full floor. a few enemies.": {
+   "exact": 0.375,
+   "mean": 5.25
+  }
+ },
+ "runs/C-tuned/step_0024000.pt": {
+  "full floor. one pipe.": {
+   "exact": 0.8,
+   "mean": 1.15
+  },
+  "full floor. two pipes.": {
+   "exact": 0.575,
+   "mean": 2.175
+  },
+  "full floor. one enemy.": {
+   "exact": 0.4,
+   "mean": 0.925
+  },
+  "full floor. two enemies.": {
+   "exact": 0.45,
+   "mean": 2.225
+  },
+  "full floor. a few enemies.": {
+   "exact": 0.35,
+   "mean": 4.725
+  }
+ },
+ "runs/C-both/step_0024000.pt": {
+  "full floor. one pipe.": {
+   "exact": 0.875,
+   "mean": 1.125
+  },
+  "full floor. two pipes.": {
+   "exact": 0.725,
+   "mean": 1.875
+  },
+  "full floor. one enemy.": {
+   "exact": 0.5,
+   "mean": 1.15
+  },
+  "full floor. two enemies.": {
+   "exact": 0.575,
+   "mean": 2.425
+  },
+  "full floor. a few enemies.": {
+   "exact": 0.275,
+   "mean": 5.0
+  }
+ }
+}
