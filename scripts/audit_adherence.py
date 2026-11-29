@@ -22,16 +22,16 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from text2mario.app.service import LevelService  # noqa: E402
-from text2mario.captions.detector import caption as detect_caption  # noqa: E402
-from text2mario.eval import count_audit as CA  # noqa: E402
-from text2mario.generate.full_level import STRIDE  # noqa: E402
-from text2mario.text.normalizer import normalize  # noqa: E402
+from text2mario.app.service import LevelService
+from text2mario.captions.detector import caption as detect_caption
+from text2mario.eval import count_audit as CA
+from text2mario.generate.full_level import STRIDE
+from text2mario.text.normalizer import normalize
 
 CFG = yaml.safe_load((ROOT / "configs/audit/adherence.yaml").read_text(encoding="utf-8"))
 TOPICS = CFG["topics"]
 LEAD = 3                                                   # spawn columns before the generated content (generate/framing.py)
-TARGET = {"count": 0.9, "example": 1.0, "phrasing": 0.9, "negation": 1.0, "ordering": 1.0, "two_scene_counts": 0.9, "synonym": 0.9}
+TARGET = {"fresh": 0.9, "count": 0.9, "example": 1.0, "phrasing": 0.9, "negation": 1.0, "ordering": 1.0, "two_scene_counts": 0.9, "synonym": 0.9}
 
 
 def build_prompts():
@@ -66,12 +66,14 @@ def run_one(svc, p, seed, a, width):
     except ValueError as e:
         row.update(status="rejected", message=str(e), seconds=round(time.time() - t0, 2))
         return row
-    except Exception as e:  # noqa: BLE001 - an uncaught exception IS the defect we are looking for
+    except Exception as e:
         row.update(status="error", message=f"{type(e).__name__}: {e}", seconds=round(time.time() - t0, 2))
         return row
     lvl = res.level
     ok, details, det, ind, disagree, cap = count_level(lvl, p["expect"], p.get("order"), width)
-    row.update(status="ok", ok=ok, details=details, counts=det, independent=ind, counter_disagreement=disagree, raw_caption=cap,
+    from text2mario.data import tiles as T
+    content = np.array(lvl["raw_grid"], dtype=np.uint8)[:, LEAD:LEAD + width]
+    row.update(status="ok", ok=ok, details=details, grid=["".join(T.CHARS[int(v)] for v in r) for r in content], counts=det, independent=ind, counter_disagreement=disagree, raw_caption=cap,
                scenes=sorted({s["caption"] for s in lvl["prompt"]["scenes"]}, key=lambda c: [s["caption"] for s in lvl["prompt"]["scenes"]].index(c)),
                warnings=lvl["prompt"]["warnings"], forbid=lvl["prompt"]["forbid"], verification=lvl["verification"]["status"],
                reason=lvl["verification"]["reason"], attempts=lvl["verification"]["attempts_total"], broken=lvl["sanitizer"],
@@ -84,10 +86,20 @@ def run_adversarial(svc, p, seeds, width, clean_html_closers):
     text = p["text"] * p.get("repeat", 1)
     must = p["must"]
     if must == "warn":
+        # pass = the service refuses with a clear message, OR a level comes back AND the UI-visible signals say the sentence was not (fully)
+        # understood (top-level warnings, ignored words, or no recognised scene).  A silent reinterpretation ("-3 pipes" -> "two pipes") fails.
         n = normalize(text)
         flagged = bool(n.warnings) or bool(n.ignored_tokens) or not n.scenes
-        rows.append({"id": p["id"], "cat": "adversarial", "text": text[:60], "seed": None, "status": "ok", "ok": flagged,
-                     "details": {"must": "warn", "scenes": [s.caption for s in n.scenes], "warnings": n.warnings, "ignored": n.ignored_tokens[:5]}})
+        row = {"id": p["id"], "cat": "adversarial", "text": text[:60], "seed": seeds[0], "status": "ok",
+               "details": {"must": "warn", "scenes": [s.caption for s in n.scenes], "warnings": n.warnings, "ignored": n.ignored_tokens[:5]}}
+        try:
+            svc.run(text, seed=seeds[0], w=CFG["defaults"]["w"], width=width, fast=True)
+            row["ok"] = flagged
+        except ValueError as e:
+            row.update(status="rejected", ok=True, message=str(e)[:160])
+        except Exception as e:
+            row.update(status="error", ok=False, message=f"{type(e).__name__}: {e}")
+        rows.append(row)
         return rows
     for seed in (seeds[:1] if must in ("reject", "inject") else seeds[:2]):
         row = {"id": p["id"], "cat": "adversarial", "text": text[:60], "seed": seed, "details": {"must": must}}
@@ -98,14 +110,18 @@ def run_adversarial(svc, p, seeds, width, clean_html_closers):
             elif must == "inject":
                 html = res.files["html"].decode("utf-8", "replace")
                 closers = html.count("</script>")
-                leak = p["payload"] in html or closers != clean_html_closers
+                # a real breakout = an extra </script>, or a raw '</' / '<!--' left in the inlined level JSON (the payload text itself may stay:
+                # inside a JSON string in a script element it is inert)
+                part = html.split("window.__LEVEL__=")[1].split(";window.__PHYSICS__")[0] if "window.__LEVEL__=" in html else ""
+                leak = closers != clean_html_closers or "</" in part or "<!--" in part
                 row.update(status="ok", ok=not leak, details={"must": must, "script_closers": closers, "clean_closers": clean_html_closers,
-                                                              "payload_in_html": p["payload"] in html})
+                                                              "raw_close_or_comment_in_json": ("</" in part) or ("<!--" in part),
+                                                              "payload_text_present_but_inert": p["payload"] in html})
             else:
                 row.update(status="ok", ok=True)
         except ValueError as e:
             row.update(status="rejected", ok=(must == "reject"), message=str(e)[:120])
-        except Exception as e:  # noqa: BLE001
+        except Exception as e:
             row.update(status="error", ok=False, message=f"{type(e).__name__}: {e}")
         rows.append(row)
     return rows
@@ -132,8 +148,9 @@ def summarise(rows):
 
 
 def write_md(path, label, a, per, cat, tot, rows, meta):
-    L = [f"# Adherence audit `{label}`", "", f"device **{meta['device']}**, mode **{a.mode}**, profile **{meta['profile']}**, width {meta['width']}, "
-         f"seeds {meta['seeds']}, git {meta['git']}, UTC {meta['utc']}", "",
+    L = [f"# Adherence audit `{label}`", "",
+         (f"device **{meta['device']}**, mode **{a.mode}**, profile **{meta['profile']}**, width {meta['width']}, "
+          f"seeds {meta['seeds']}, git {meta['git']}, UTC {meta['utc']}"), "",
          f"**Overall: {tot[0]}/{tot[1]} levels pass ({tot[0]/max(1,tot[1]):.1%})** (adversarial rows included)", "", "## By category", "",
          "| category | pass / n | rate | 95% CI | target |", "|---|---|---|---|---|"]
     for c, v in sorted(cat.items()):
@@ -164,6 +181,8 @@ def main():
     ap.add_argument("--width", type=int, default=CFG["defaults"]["width"])
     ap.add_argument("--n-seeds", type=int, default=None)
     ap.add_argument("--no-adversarial", action="store_true")
+    ap.add_argument("--adversarial-only", action="store_true", help="skip the prompt set, run only the input-safety prompts")
+    ap.add_argument("--fresh-prompts", action="store_true", help="run the held-out prompt set (configs/audit/adherence.yaml prompts_fresh) instead")
     ap.add_argument("--resume", action="store_true")
     a = ap.parse_args()
     seeds = CFG["seeds_baseline"] if a.seeds == "baseline" else CFG["seeds_fresh"] if a.seeds == "fresh" else [int(x) for x in a.seeds.split(",")]
@@ -171,7 +190,11 @@ def main():
     out = ROOT / "reports/audit" / a.label
     out.mkdir(parents=True, exist_ok=True)
     svc = LevelService()
-    prompts = build_prompts()
+    prompts = CFG["prompts_fresh"] if a.fresh_prompts else build_prompts()
+    if a.adversarial_only:
+        prompts = []
+    if a.fresh_prompts:
+        a.no_adversarial = True
     if a.only:
         prompts = [p for p in prompts if p["cat"] in a.only.split(",")]
     if a.ids:
@@ -195,7 +218,7 @@ def main():
             f.write(json.dumps(r) + "\n")
             f.flush()
         print(f"[{i + 1}/{len(prompts)}] {p['id']}: {sum(1 for r in rows if r['id'] == p['id'] and r.get('ok'))}/{len(seeds)}  ({time.time() - t_start:.0f}s)", flush=True)
-    if not a.no_adversarial and not a.only and not a.ids:
+    if not a.no_adversarial and not a.only and not a.ids:   # (also runs for --adversarial-only: prompts is empty)
         clean = svc.run("one pipe", seed=seeds[0], w=CFG["defaults"]["w"], width=a.width, fast=True).files["html"].decode().count("</script>")
         for p in CFG["adversarial"]:
             for r in run_adversarial(svc, p, seeds, a.width, clean):
@@ -205,7 +228,7 @@ def main():
             print(f"[adv] {p['id']}", flush=True)
     f.close()
     import subprocess
-    git = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    git = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=False).stdout.strip()
     per, cat, tot = summarise(rows)
     meta = {"device": svc.device, "profile": svc.profile, "width": a.width, "seeds": seeds, "git": git, "utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
     (out / "results.json").write_text(json.dumps({"meta": meta, "mode": a.mode, "overall": tot, "by_category": cat, "per_prompt": per}, indent=1), encoding="utf-8")
