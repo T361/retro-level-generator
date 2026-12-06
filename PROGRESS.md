@@ -1,3 +1,5 @@
+> **OWNER NOTICE 2026-12-06 (Taimoor to Bilal):** the whole task of this repository was handed to Bilal and is handed back to him in full: GitHub issues **#1** (end-to-end handover: grade, fix, re-grade, package, submit; due Sunday 2026-12-06), **#2** (underground generation, and underground with islands and pipes), **#3** (front-end audit and refinement on the live Streamlit deployment, verified with Playwright) and **#4** (final audit document replacing `HANDOVER.md` and its PDF). Read those four issues first; each has acceptance criteria and an evidence standard. A push to `main` redeploys the live app: post your evidence on issue #1 before merging.
+
 # PROGRESS
 
 ## >>> AUDIT 2026-11-21/22 (branch `audit/prompt-adherence`, merged to `main`): the app now follows counts, ordering and negation; read `reports/audit/AUDIT_REPORT.md` <<<
