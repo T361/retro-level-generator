@@ -3,6 +3,7 @@
 > This file is copied to the repo root as `CLAUDE.md`. It is the first thing to read in every session.
 
 ## 0. Session start (always, in this order)
+0. **Read GitHub issues #1 to #4 of this repository first** (`gh issue view N -R T361/retro-level-generator`): the whole task was handed to Bilal on 2026-12-06 and each issue has acceptance criteria. A push to `main` redeploys the live app.
 1. `git pull`; read `PROGRESS.md` (last entry) and `HANDOFF.md` (who has the GPU run, where the latest checkpoint is).
 2. `python scripts/verify_env.py --quick` → note the machine profile (desktop_3060ti / laptop_4050).
 3. Open `docs/03_TIMELINE_DAY_BY_DAY.md` at the current day; work its checklist **top to bottom**.
